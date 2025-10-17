@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TryOn App</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background-color: #fff;
+      color: #333;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 60px;
+      background-color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      color: #e91e63;
+      font-size: 1.8em;
+    }
+    nav {
+      position: relative;
+    }
+    nav a {
+      text-decoration: none;
+      color: #333;
+      margin-left: 25px;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #e91e63;
+    }
+    nav a.login-btn {
+      background-color: #e91e63;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 25px;
+    }
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #fff;
+      min-width: 220px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      margin-top: 10px;
+      right: 0;
+      z-index: 99;
+    }
+    .dropdown-content a {
+      color: #333;
+      padding: 10px 16px;
+      text-decoration: none;
+      display: block;
+      border-bottom: 1px solid #f3f3f3;
+      transition: background 0.3s, color 0.3s;
+    }
+    .dropdown-content a:hover {
+      background-color: #e91e63;
+      color: #fff;
+    }
+    .dropdown.show .dropdown-content {
+      display: block;
+    }
+    .hero {
+      text-align: center;
+      background: linear-gradient(to right, #f8c6d0, #ffb6c1);
+      padding: 50px 0;
+    }
+    .hero button {
+      background-color: white;
+      color: #e91e63;
+      border: none;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 14px 32px;
+      border-radius: 40px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .hero button:hover {
+      background-color: #e91e63;
+      color: white;
+    }
+    section {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    h2 {
+      font-size: 1.8em;
+      color: #333;
+      margin-bottom: 30px;
+    }
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .feature-box {
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      width: 250px;
+      padding: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .feature-box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    .feature-box h3 {
+      color: #e91e63;
+      margin-bottom: 10px;
+    }
+    footer {
+      background-color: #fff;
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      font-size: 0.9em;
+      border-top: 1px solid #eee;
+    }
+    #cameraModal, #infoModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+      text-align: center;
+    }
+    video {
+      width: 70%;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .filter-buttons {
+      margin-top: 15px;
+    }
+    .filter-buttons button {
+      margin: 5px;
+      padding: 10px 15px;
+      border-radius: 20px;
+      border: none;
+      background: #e91e63;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .filter-buttons button:hover {
+      background: #ff6090;
+    }
+    #closeCam, #closeInfo {
+      margin-top: 20px;
+      background: white;
+      color: #e91e63;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #brandModal {
+      display: none;
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 1000;
+    }
+    #brandModal h3 {
+      color: #e91e63;
+    }
+    #brandModal ul {
+      list-style: none;
+      padding: 0;
+    }
+    #brandModal ul li {
+      margin: 10px 0;
+      font-weight: 500;
+    }
+    #closeBrand {
+      margin-top: 15px;
+      padding: 8px 16px;
+      border: none;
+      background-color: #e91e63;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #infoModal p {
+      color: white;
+      font-size: 1.2em;
+      max-width: 400px;
+    }
+    #infoModal h3 {
+      color: #ff80ab;
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+
+    /* ========== Responsive Design ========== */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 20px;
+      }
+
+      header h1 {
+        font-size: 1.5em;
+        margin-bottom: 10px;
+      }
+
+      nav a {
+        display: inline-block;
+        margin: 8px 10px;
+        font-size: 0.9em;
+      }
+
+      .hero {
+        padding: 40px 10px;
+      }
+
+      .hero button {
+        font-size: 14px;
+        padding: 12px 24px;
+      }
+
+      .features {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .feature-box {
+        width: 90%;
+        max-width: 300px;
+      }
+
+      video {
+        width: 90%;
+      }
+
+      #brandModal {
+        width: 90%;
+        padding: 20px;
+      }
+
+      #brandModal ul li {
+        font-size: 0.95em;
+      }
+
+      #infoModal p {
+        font-size: 1em;
+        padding: 0 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 1.3em;
+      }
+
+      nav a {
+        font-size: 0.85em;
+        margin-left: 10px;
+      }
+
+      .hero button {
+        width: 80%;
+      }
+
+      .feature-box h3 {
+        font-size: 1.1em;
+      }
+
+      .feature-box p {
+        font-size: 0.9em;
+      }
+
+      #infoModal h3 {
+        font-size: 1.4em;
+      }
+
+      #infoModal p {
+        font-size: 0.9em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TryOn App</h1>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#features">Features</a>
+      <div class="dropdown" id="brandDropdown">
+        <a href="#" onclick="toggleDropdown(event)">Brands ▾</a>
+        <div class="dropdown-content">
+          <a href="#" onclick="openBrandCategories('Gucci')">Gucci</a>
+          <a href="#" onclick="openBrandCategories('Louis Vuitton')">Louis Vuitton</a>
+          <a href="#" onclick="openBrandCategories('Armani')">Armani</a>
+          <a href="#" onclick="openBrandCategories('Dior')">Dior</a>
+          <a href="#" onclick="openBrandCategories('Prada')">Prada</a>
+          <a href="#" onclick="openBrandCategories('Versace')">Versace</a>
+          <a href="#" onclick="openBrandCategories('Burberry')">Burberry</a>
+          <a href="#" onclick="openBrandCategories('Dolce & Gabbana')">Dolce & Gabbana</a>
+          <a href="#" onclick="openBrandCategories('Balenciaga')">Balenciaga</a>
+          <a href="#" onclick="openBrandCategories('Chanel')">Chanel</a>
+        </div>
+      </div>
+      <a href="#" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <button onclick="alert('App launching soon!')">Download Now</button>
+  </div>
+
+  <section id="features">
+    <h2>App Features</h2>
+    <div class="features">
+      <div class="feature-box" onclick="openCamera()">
+        <h3>Virtual Try-On</h3>
+        <p>See how outfits and makeup look on you live.</p>
+      </div>
+      <div class="feature-box" onclick="showInfo('Top Brands', 'Explore collections from top fashion brands and discover the latest trends in fashion, makeup, and accessories!')">
+        <h3>Top Brands</h3>
+        <p>Explore collections from top fashion brands.</p>
+      </div>
+      <div class="feature-box" onclick="showInfo('Save & Share', 'Save your favorite looks and share them instantly with your friends on social media!')">
+        <h3>Save & Share</h3>
+        <p>Save your looks and share them with friends.</p>
+      </div>
+      <div class="feature-box" style="margin-top: 30px;" onclick="showInfo('Online Shopping', 'Shop your favorite fashion looks and get them delivered to your doorstep directly from the app!')">
+        <h3>Online Shopping</h3>
+        <p>Shop your favorite looks directly in the app.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 TryOn App | All Rights Reserved
+  </footer>
+
+  <div id="cameraModal">
+    <video id="video" autoplay></video>
+    <div class="filter-buttons">
+      <button onclick="applyFilter('none')">No Filter</button>
+      <button onclick="applyFilter('hue-rotate(90deg)')">Color Shift</button>
+      <button onclick="applyFilter('brightness(1.3)')">Bright Look</button>
+      <button onclick="applyClothing('casual')">Casual Outfit</button>
+      <button onclick="applyClothing('party')">Party Dress</button>
+      <button onclick="applyClothing('formal')">Formal Suit</button>
+    </div>
+    <button id="closeCam" onclick="closeCamera()">Close Camera</button>
+  </div>
+
+  <div id="infoModal">
+    <h3 id="infoTitle"></h3>
+    <p id="infoText"></p>
+    <button id="closeInfo" onclick="closeInfo()">Close</button>
+  </div>
+
+  <div id="brandModal">
+    <h3 id="brandName"></h3>
+    <ul id="categoryList"></ul>
+    <button id="closeBrand" onclick="closeBrand()">Close</button>
+  </div>
+
+  <script>
+    function toggleDropdown(event) {
+      event.preventDefault();
+      document.getElementById('brandDropdown').classList.toggle('show');
+    }
+    const video = document.getElementById('video');
+    const camModal = document.getElementById('cameraModal');
+    let stream;
+    async function openCamera() {
+      camModal.style.display = 'flex';
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+    }
+    function applyFilter(filter) {
+      video.style.filter = filter;
+    }
+    function applyClothing(type) {
+      alert(`Applying ${type} outfit filter! (Demo effect)`);
+    }
+    function closeCamera() {
+      camModal.style.display = 'none';
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    }
+    function openBrandCategories(brand) {
+      const categories = ['Top Wear', 'Bottom Wear', 'Perfumes', 'Accessories', 'Shoes'];
+      document.getElementById('brandName').innerText = brand + ' Collections';
+      const list = document.getElementById('categoryList');
+      list.innerHTML = categories.map(c => `<li>${c}</li>`).join('');
+      document.getElementById('brandModal').style.display = 'block';
+    }
+    function closeBrand() {
+      document.getElementById('brandModal').style.display = 'none';
+    }
+    function showInfo(title, text) {
+      document.getElementById('infoTitle').innerText = title;
+      document.getElementById('infoText').innerText = text;
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+    function closeInfo() {
+      document.getElementById('infoModal').style.display = 'none';
+    }
+    window.onclick = function(e) {
+      if (!e.target.matches('#brandDropdown a')) {
+        document.getElementById('brandDropdown').classList.remove('show');
+      }
+    }
+  </script>
+</body>
+</html>
